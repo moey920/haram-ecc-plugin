@@ -1,0 +1,16 @@
+{
+  "name": "haram-more",
+  "description": "그 밖의 언어 · 도구 — Rust · C++ · C#/.NET · F# · PHP(Laravel) · Ruby(Rails) · Godot · Windows 데스크톱 · Jira · 생성-평가 반복 개발",
+  "author": {
+    "name": "moey920"
+  },
+  "homepage": "https://github.com/moey920/haram-ecc-plugin",
+  "repository": "https://github.com/moey920/haram-ecc-plugin",
+  "license": "MIT",
+  "keywords": [
+    "haram",
+    "ecc",
+    "agents",
+    "skills"
+  ]
+}

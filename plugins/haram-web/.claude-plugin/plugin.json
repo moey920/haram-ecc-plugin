@@ -1,0 +1,16 @@
+{
+  "name": "haram-web",
+  "description": "웹 화면 · JS/TS — TypeScript · React · Next.js · Vue · Nuxt · Angular · Vite · Node 서버(NestJS · Bun) — 화면 설계 · 접근성 · 성능 · 브라우저 시험",
+  "author": {
+    "name": "moey920"
+  },
+  "homepage": "https://github.com/moey920/haram-ecc-plugin",
+  "repository": "https://github.com/moey920/haram-ecc-plugin",
+  "license": "MIT",
+  "keywords": [
+    "haram",
+    "ecc",
+    "agents",
+    "skills"
+  ]
+}

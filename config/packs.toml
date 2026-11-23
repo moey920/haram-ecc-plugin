@@ -1,0 +1,274 @@
+# 묶음(플러그인) 구성표
+#
+# 원본 ECC 의 에이전트 · 스킬 · 명령을 어느 묶음에 넣을지 적는다.
+# 원본 파일은 고치지 않는다. 여기 적힌 것만 plugins/<묶음>/ 으로 복사된다.
+#
+# - [packs.<이름>.agents] : 에이전트 이름 = "언제 맡기나" (세션 시작 때 Claude 에게 주는 배정 안내)
+# - skills / commands     : 원본 이름 그대로
+# - [exclude]             : 어디에도 넣지 않는 것. 원본에 새로 생긴 것은 묶음이나 exclude 중
+#                           한 곳에 적어야 한다(빠뜨리면 만들기 스크립트가 알려 준다).
+#
+# 에이전트별 모델은 config/models.toml 에서 정한다.
+
+# ───────────────────────────────────────────── 핵심 (모든 프로젝트)
+[packs.haram]
+title = "핵심"
+description = "모든 프로젝트 공통 — 계획 · 설계 · 코드 검토 · 테스트 · 보안 · git · 배포, 자동 안전 훅, 에이전트 자동 배정, 모델 바꾸기"
+default = true
+skills = [
+  "coding-standards", "tdd-workflow", "verification-loop", "error-handling", "api-design",
+  "git-workflow", "github-ops", "conventional-commit-review", "issue-review",
+  "security-review", "web-perimeter-owasp-2025-audit",
+  "search-first", "codebase-onboarding", "code-tour", "documentation-lookup",
+  "change-impact", "production-audit", "canary-watch", "deployment-patterns", "docker-patterns",
+  "database-migrations", "e2e-testing",
+  "architecture-decision-records", "hexagonal-architecture", "contract-first",
+  "intent-driven-development", "inherit-legacy-style", "content-hash-cache-pattern",
+  "living-docs-governance", "product-capability", "test-collaboration",
+  "blueprint", "parallel-execution-optimizer", "council", "santa-method",
+  "orch-pipeline", "orch-add-feature", "orch-build-mvp", "orch-change-feature",
+  "orch-fix-defect", "orch-refine-code",
+]
+commands = [
+  "plan", "plan-prd", "prp-prd", "prp-plan", "prp-implement", "prp-commit", "pr", "prp-pr",
+  "code-review", "review-pr", "orch-review", "build-fix", "refactor-clean", "test-coverage",
+  "update-docs", "update-codemaps", "feature-dev", "checkpoint", "aside",
+]
+
+[packs.haram.agents]
+planner = "새 기능이나 큰 변경을 시작하기 전에 단계별 계획이 필요할 때"
+architect = "시스템 구조 · 기술 선택처럼 되돌리기 어려운 설계를 정할 때"
+code-architect = "기존 코드 구조를 따라 새 기능의 설계도(파일 · 인터페이스)를 그릴 때"
+spec-miner = "문서가 없는 기존 코드에서 실제 동작 규칙(명세)을 뽑아낼 때"
+code-explorer = "낯선 코드에서 흐름 · 관련 파일을 넓게 찾아야 할 때"
+docs-lookup = "라이브러리 · 프레임워크의 최신 사용법을 확인할 때"
+code-reviewer = "코드를 고친 뒤 커밋하기 전 검토"
+security-reviewer = "인증 · 입력 처리 · 비밀값 · 외부 호출을 건드렸을 때"
+silent-failure-hunter = "오류를 삼키거나 조용히 기본값으로 넘어가는 곳을 찾을 때"
+database-reviewer = "쿼리 · 스키마 · 마이그레이션을 바꿨을 때"
+type-design-analyzer = "새 타입 · 데이터 모델을 설계하거나 크게 바꿀 때"
+performance-optimizer = "느린 곳을 재고 고칠 때"
+pr-test-analyzer = "변경에 비해 테스트가 충분한지 볼 때"
+tdd-guide = "테스트를 먼저 쓰고 구현하는 흐름으로 기능 · 버그를 고칠 때"
+build-error-resolver = "빌드 · 타입 오류를 최소 수정으로 고칠 때"
+refactor-cleaner = "안 쓰는 코드 · 중복을 지울 때"
+code-simplifier = "동작은 그대로 두고 코드를 읽기 쉽게 다듬을 때"
+e2e-runner = "브라우저로 끝까지 도는 흐름 시험(E2E)을 쓰거나 돌릴 때"
+doc-updater = "코드가 바뀐 뒤 문서 · README 를 맞출 때"
+comment-analyzer = "주석 · 문서 문자열이 코드와 맞는지 볼 때"
+commit-reviewer = "커밋 메시지 · 커밋 단위가 적절한지 볼 때"
+
+# ───────────────────────────────────────────── 파이썬
+[packs.haram-python]
+title = "파이썬"
+description = "Python · FastAPI · Django · PyTorch — 작성 관례 · 테스트 · 검토 · 오류 해결"
+default = true
+skills = [
+  "python-patterns", "python-testing", "fastapi-patterns",
+  "django-patterns", "django-security", "django-tdd", "django-verification", "django-celery",
+  "pytorch-patterns", "generating-python-installer",
+]
+commands = ["python-review", "fastapi-review"]
+
+[packs.haram-python.agents]
+python-reviewer = "파이썬 코드를 고친 뒤 검토"
+fastapi-reviewer = "FastAPI 앱의 구조 · 비동기 · 의존성 주입 · 스키마 검토"
+django-reviewer = "Django 코드 검토"
+django-build-resolver = "Django 실행 · 마이그레이션 오류를 고칠 때"
+pytorch-build-resolver = "PyTorch 학습 · 추론 오류(CUDA · 텐서 모양 불일치)를 고칠 때"
+
+# ───────────────────────────────────────────── 웹 화면 · JS/TS
+[packs.haram-web]
+title = "웹 화면 · JS/TS"
+description = "TypeScript · React · Next.js · Vue · Nuxt · Angular · Vite · Node 서버(NestJS · Bun) — 화면 설계 · 접근성 · 성능 · 브라우저 시험"
+default = true
+skills = [
+  "typescript-patterns", "react-patterns", "react-performance", "react-testing",
+  "nextjs-turbopack", "vite-patterns", "vue-patterns", "nuxt4-patterns", "ui-to-vue",
+  "angular-developer", "frontend-patterns", "frontend-a11y", "accessibility", "design-system",
+  "make-interfaces-feel-better", "motion-foundations", "motion-patterns", "motion-advanced",
+  "browser-qa", "benchmark", "click-path-audit", "i18n-sync", "bun-runtime", "nestjs-patterns",
+  "ui-demo",
+]
+commands = ["react-review", "react-build", "react-test", "vue-review"]
+
+[packs.haram-web.agents]
+typescript-reviewer = "TypeScript · JavaScript 코드 검토"
+react-reviewer = "React 컴포넌트 · 훅 검토"
+react-build-resolver = "React 빌드(Vite · webpack · Next.js) 오류를 고칠 때"
+vue-reviewer = "Vue 코드 검토"
+a11y-architect = "화면 접근성(WCAG) 설계 · 점검"
+
+# ───────────────────────────────────────────── 서버 · 데이터 · 인프라
+[packs.haram-backend]
+title = "서버 · 데이터 · 인프라"
+description = "서버 구조 · DB(Postgres · MySQL · Redis · ClickHouse · Prisma) · Java/Kotlin(Spring · Quarkus · Ktor) · Go · Kubernetes · Terraform"
+default = true
+skills = [
+  "backend-patterns", "api-connector-builder", "postgres-patterns", "mysql-patterns",
+  "redis-patterns", "clickhouse-io", "prisma-patterns", "kubernetes-patterns",
+  "terraform-patterns", "platform-factory", "data-throughput-accelerator",
+  "latency-critical-systems", "dashboard-builder",
+  "springboot-patterns", "springboot-security", "springboot-tdd", "springboot-verification",
+  "jpa-patterns", "mybatis-patterns", "java-coding-standards",
+  "quarkus-patterns", "quarkus-security", "quarkus-tdd", "quarkus-verification",
+  "kotlin-patterns", "kotlin-testing", "kotlin-coroutines-flows", "kotlin-ktor-patterns",
+  "kotlin-exposed-patterns", "golang-patterns", "golang-testing",
+]
+commands = ["go-review", "go-build", "go-test", "kotlin-review", "kotlin-build", "kotlin-test"]
+
+[packs.haram-backend.agents]
+java-reviewer = "Java 코드 검토"
+java-build-resolver = "Java 빌드(Maven · Gradle) 오류를 고칠 때"
+kotlin-reviewer = "Kotlin 코드 검토"
+kotlin-build-resolver = "Kotlin · Gradle 빌드 오류를 고칠 때"
+go-reviewer = "Go 코드 검토"
+go-build-resolver = "Go 빌드 · vet 오류를 고칠 때"
+
+# ───────────────────────────────────────────── 모바일 앱
+[packs.haram-app]
+title = "모바일 앱"
+description = "Flutter · React Native · Android(Compose) · iOS(SwiftUI) — 구조 · 검토 · 빌드 오류 해결"
+default = false
+skills = [
+  "android-clean-architecture", "compose-multiplatform-patterns", "dart-flutter-patterns",
+  "flutter-dart-code-review", "react-native-patterns", "swiftui-patterns",
+  "swift-concurrency-6-2", "swift-actor-persistence", "swift-protocol-di-testing",
+  "foundation-models-on-device", "liquid-glass-design", "ios-icon-gen",
+]
+commands = ["flutter-build", "flutter-review", "flutter-test", "gradle-build"]
+
+[packs.haram-app.agents]
+flutter-reviewer = "Flutter · Dart 코드 검토"
+dart-build-resolver = "Dart 분석 · Flutter 빌드 오류를 고칠 때"
+swift-reviewer = "Swift · SwiftUI 코드 검토"
+swift-build-resolver = "Xcode · Swift 빌드 오류를 고칠 때"
+
+# ───────────────────────────────────────────── AI · 에이전트
+[packs.haram-ai]
+title = "AI · 에이전트"
+description = "LLM 앱 · 에이전트 설계 · RAG · 평가 · 프롬프트 캐싱 · MCP 서버 · 머신러닝 엔지니어링"
+default = true
+skills = [
+  "agent-architecture-audit", "agent-eval", "agent-harness-construction",
+  "agent-introspection-debugging", "agent-security-hardening", "agent-self-evaluation",
+  "agentic-engineering", "agentic-os", "ai-first-engineering", "ai-regression-testing",
+  "autonomous-loops", "continuous-agent-loop", "loop-design-check", "dynamic-workflow-mode",
+  "cost-aware-llm-pipeline", "prompt-caching-strategy", "regex-vs-llm-structured-text",
+  "iterative-retrieval", "eval-harness", "benchmark-optimization-loop",
+  "mcp-server-patterns", "mcp-dependency-review", "knowledge-ops", "data-scraper-agent",
+  "enterprise-agent-ops", "recursive-decision-ledger",
+  "ml-adoption-playbook", "mle-workflow", "recsys-pipeline-architect",
+]
+commands = []
+
+[packs.haram-ai.agents]
+mle-reviewer = "학습 · 평가 · 서빙 같은 머신러닝 코드 검토"
+rag-pipeline-reviewer = "검색 증강 생성(RAG) 파이프라인 검토"
+agent-evaluator = "에이전트 · 프롬프트 결과를 기준표로 평가할 때"
+
+# ───────────────────────────────────────────── 그 밖의 언어 · 도구
+[packs.haram-more]
+title = "그 밖의 언어 · 도구"
+description = "Rust · C++ · C#/.NET · F# · PHP(Laravel) · Ruby(Rails) · Godot · Windows 데스크톱 · Jira · 생성-평가 반복 개발"
+default = false
+skills = [
+  "rust-patterns", "rust-testing", "cpp-coding-standards", "cpp-testing", "csharp-testing",
+  "dotnet-patterns", "fsharp-testing", "laravel-patterns", "laravel-security", "laravel-tdd",
+  "laravel-verification", "laravel-plugin-discovery", "rails-patterns", "rails-security",
+  "godot-patterns", "godot-testing", "windows-desktop-e2e", "jira-integration",
+  "story-lifecycle", "project-flow-ops", "gan-style-harness",
+]
+commands = [
+  "rust-build", "rust-review", "rust-test", "cpp-build", "cpp-review", "cpp-test",
+  "gan-build", "gan-design", "jira",
+]
+
+[packs.haram-more.agents]
+rust-reviewer = "Rust 코드 검토"
+rust-build-resolver = "Rust 빌드 · 빌림 검사 오류를 고칠 때"
+cpp-reviewer = "C++ 코드 검토"
+cpp-build-resolver = "C++ · CMake · 링커 오류를 고칠 때"
+csharp-reviewer = "C# 코드 검토"
+fsharp-reviewer = "F# 코드 검토"
+php-reviewer = "PHP 코드 검토"
+ruby-reviewer = "Ruby 코드 검토"
+gdscript-reviewer = "Godot GDScript 코드 검토"
+harmonyos-app-resolver = "HarmonyOS 앱 빌드 오류를 고칠 때"
+gan-planner = "생성-평가 반복 개발에서 계획을 세울 때"
+gan-generator = "생성-평가 반복 개발에서 구현을 맡길 때"
+gan-evaluator = "생성-평가 반복 개발에서 결과를 채점할 때"
+
+# ───────────────────────────────────────────── 넣지 않는 것
+# 특정 업종(의료 · 금융 · 물류 · 마케팅 등), 원본 ECC 전용 도구(ECC 자체 CLI · 학습 기록 ·
+# 비용 기록 · 다른 회사 모델 호출), 개인 비서 · 소셜 · 영상 제작 등 개발과 먼 것.
+[exclude]
+agents = [
+  "bengali-reviewer", "chief-of-staff", "conversation-analyzer", "harness-optimizer",
+  "healthcare-reviewer", "homelab-architect", "loop-operator", "marketing-agent",
+  "network-architect", "network-config-reviewer", "network-troubleshooter",
+  "opensource-forker", "opensource-packager", "opensource-sanitizer", "seo-specialist",
+]
+skills = [
+  # 원본 ECC 전용 도구 · 설정
+  "agent-sort", "automation-audit-ops", "brownfield-retrospective", "ck", "config-gc",
+  "config-health", "configure-ecc", "context-and-decisions", "context-budget",
+  "continuous-learning", "continuous-learning-v2", "cost-tracking", "council-multi-model",
+  "deepseek-harness-setup", "delivery-gate", "devfleet", "dmux-workflows", "docs-governance",
+  "ecc-contribution-review", "ecc-guide", "ecc-recipes", "ecc-tools-cost-audit",
+  "frontend-design-direction", "gateguard", "hermes-imports", "hookify-rules", "module-governance",
+  "module-regression", "plan-canvas", "plan-orchestrate", "plankton-code-quality",
+  "prompt-optimizer", "ralphinho-rfc-pipeline", "repo-scan", "research-ops", "rules-distill",
+  "safety-guard", "security-scan", "skill-comply", "skill-host-compat", "skill-scout",
+  "skill-stocktake", "strategic-compact", "team-agent-orchestration", "team-builder",
+  "terminal-opener", "terminal-ops", "token-budget-advisor", "token-card", "ui-canvas",
+  "unified-memory", "unified-notifications-ops", "workspace-surface-audit",
+  "autonomous-agent-harness", "agent-runtime-gateway-smoke-test", "codehealth-mcp",
+  "nanoclaw-repl", "openclaw-persona-forge", "growth-log", "dev-team",
+  # 바깥 검색 도구 전제(firecrawl · exa MCP)
+  "deep-research", "exa-search",
+  # 특정 업종 · 비개발
+  "healthcare-cdss-patterns", "healthcare-emr-patterns", "healthcare-eval-harness",
+  "healthcare-phi-compliance", "hipaa-compliance", "bengali-nlp", "yoruba-localization-testing",
+  "defi-amm-security", "evm-token-decimals", "nodejs-keccak256", "prediction-market-oracle-research",
+  "prediction-market-risk-review", "llm-trading-agent-security", "agent-payment-x402",
+  "roundhouse-x402", "customs-trade-compliance", "logistics-exception-management",
+  "carrier-relationship-management", "returns-reverse-logistics", "energy-procurement",
+  "inventory-demand-planning", "production-scheduling", "quality-nonconformance",
+  "customer-billing-ops", "finance-billing-ops", "esign-field-placement", "visa-doc-translate",
+  "master-agreement-generator", "investor-materials", "investor-outreach", "lead-intelligence",
+  "market-research", "competitive-platform-analysis", "competitive-report-structure",
+  "benchmark-methodology", "product-lens", "marketing-campaign", "seo", "brand-discovery",
+  "brand-voice", "content-engine", "article-writing", "social-graph-ranker", "social-publisher",
+  "crosspost", "connections-optimizer", "x-api", "short-video-distribution", "video-editing",
+  "videodb", "manim-video", "remotion-video-creation", "fal-ai-media", "tasteforge-video",
+  "taste", "taste-application", "taste-distillation", "frontend-slides", "blender-motion-state-inspection",
+  "homelab-network-readiness", "homelab-network-setup", "homelab-pihole-dns",
+  "homelab-vlan-segmentation", "homelab-wireguard-vpn", "cisco-ios-patterns",
+  "netmiko-ssh-automation", "network-bgp-diagnostics", "network-config-validation",
+  "network-interface-health", "osint-investigation", "security-bounty-hunter", "leanrea",
+  "scientific-db-openalex-database", "scientific-db-pubmed-database",
+  "scientific-db-uspto-database", "scientific-pkg-gget", "scientific-thinking-literature-review",
+  "scientific-thinking-scholar-evaluation", "ito-baskets", "ito-compute", "ito-inference",
+  "ito-training", "nasiko-control-plane", "google-workspace-ops", "email-ops", "messages-ops",
+  "counterparty-channel-discipline", "operator-approval-loop", "nutrient-document-processing",
+  "mailtrap-email-integration", "flox-environments", "uncloud", "tinystruct-patterns",
+  "perl-patterns", "perl-security", "perl-testing", "opensource-pipeline",
+]
+commands = [
+  # 원본 ECC 전용 실행 파일(scripts/ · ecc CLI)이나 다른 회사 모델 호출에 기대는 것
+  "astra-review", "auto-update", "ecc-guide", "epic-claim", "epic-decompose", "epic-publish",
+  "epic-review", "epic-sync", "epic-unblock", "epic-validate", "evolve", "harness-audit",
+  "instinct-export", "instinct-import", "instinct-status", "learn", "learn-eval",
+  "multi-backend", "multi-execute", "multi-frontend", "multi-plan", "multi-workflow",
+  "plan-canvas", "project-init", "projects", "promote", "prune", "quality-gate",
+  "resume-session", "santa-loop", "save-session", "security-scan", "sessions", "setup-pm",
+  "skill-create", "skill-health", "skill-host-compat", "ui-canvas", "cost-report",
+  "token-card", "loop-start", "loop-status", "model-route", "pm2",
+  "hookify", "hookify-configure", "hookify-help", "hookify-list",
+  # 같은 이름의 스킬을 넣었으므로 명령은 뺀다
+  "issue-review", "orch-add-feature", "orch-build-mvp", "orch-change-feature",
+  "orch-fix-defect", "orch-refine-code",
+  # 비개발
+  "marketing-campaign",
+]

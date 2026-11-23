@@ -1,0 +1,16 @@
+{
+  "name": "haram-python",
+  "description": "파이썬 — Python · FastAPI · Django · PyTorch — 작성 관례 · 테스트 · 검토 · 오류 해결",
+  "author": {
+    "name": "moey920"
+  },
+  "homepage": "https://github.com/moey920/haram-ecc-plugin",
+  "repository": "https://github.com/moey920/haram-ecc-plugin",
+  "license": "MIT",
+  "keywords": [
+    "haram",
+    "ecc",
+    "agents",
+    "skills"
+  ]
+}

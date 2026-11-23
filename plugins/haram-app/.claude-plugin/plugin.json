@@ -1,0 +1,16 @@
+{
+  "name": "haram-app",
+  "description": "모바일 앱 — Flutter · React Native · Android(Compose) · iOS(SwiftUI) — 구조 · 검토 · 빌드 오류 해결",
+  "author": {
+    "name": "moey920"
+  },
+  "homepage": "https://github.com/moey920/haram-ecc-plugin",
+  "repository": "https://github.com/moey920/haram-ecc-plugin",
+  "license": "MIT",
+  "keywords": [
+    "haram",
+    "ecc",
+    "agents",
+    "skills"
+  ]
+}

@@ -1,0 +1,344 @@
+{
+  "haram-ai:agent-evaluator": {
+    "agent": "agent-evaluator",
+    "group": "deep",
+    "model": "opus",
+    "pack": "haram-ai"
+  },
+  "haram-ai:mle-reviewer": {
+    "agent": "mle-reviewer",
+    "group": "deep",
+    "model": "opus",
+    "pack": "haram-ai"
+  },
+  "haram-ai:rag-pipeline-reviewer": {
+    "agent": "rag-pipeline-reviewer",
+    "group": "deep",
+    "model": "opus",
+    "pack": "haram-ai"
+  },
+  "haram-app:dart-build-resolver": {
+    "agent": "dart-build-resolver",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-app"
+  },
+  "haram-app:flutter-reviewer": {
+    "agent": "flutter-reviewer",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-app"
+  },
+  "haram-app:swift-build-resolver": {
+    "agent": "swift-build-resolver",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-app"
+  },
+  "haram-app:swift-reviewer": {
+    "agent": "swift-reviewer",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-app"
+  },
+  "haram-backend:go-build-resolver": {
+    "agent": "go-build-resolver",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-backend"
+  },
+  "haram-backend:go-reviewer": {
+    "agent": "go-reviewer",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-backend"
+  },
+  "haram-backend:java-build-resolver": {
+    "agent": "java-build-resolver",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-backend"
+  },
+  "haram-backend:java-reviewer": {
+    "agent": "java-reviewer",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-backend"
+  },
+  "haram-backend:kotlin-build-resolver": {
+    "agent": "kotlin-build-resolver",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-backend"
+  },
+  "haram-backend:kotlin-reviewer": {
+    "agent": "kotlin-reviewer",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-backend"
+  },
+  "haram-more:cpp-build-resolver": {
+    "agent": "cpp-build-resolver",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-more"
+  },
+  "haram-more:cpp-reviewer": {
+    "agent": "cpp-reviewer",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-more"
+  },
+  "haram-more:csharp-reviewer": {
+    "agent": "csharp-reviewer",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-more"
+  },
+  "haram-more:fsharp-reviewer": {
+    "agent": "fsharp-reviewer",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-more"
+  },
+  "haram-more:gan-evaluator": {
+    "agent": "gan-evaluator",
+    "group": "deep",
+    "model": "opus",
+    "pack": "haram-more"
+  },
+  "haram-more:gan-generator": {
+    "agent": "gan-generator",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-more"
+  },
+  "haram-more:gan-planner": {
+    "agent": "gan-planner",
+    "group": "design",
+    "model": "fable",
+    "pack": "haram-more"
+  },
+  "haram-more:gdscript-reviewer": {
+    "agent": "gdscript-reviewer",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-more"
+  },
+  "haram-more:harmonyos-app-resolver": {
+    "agent": "harmonyos-app-resolver",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-more"
+  },
+  "haram-more:php-reviewer": {
+    "agent": "php-reviewer",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-more"
+  },
+  "haram-more:ruby-reviewer": {
+    "agent": "ruby-reviewer",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-more"
+  },
+  "haram-more:rust-build-resolver": {
+    "agent": "rust-build-resolver",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-more"
+  },
+  "haram-more:rust-reviewer": {
+    "agent": "rust-reviewer",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-more"
+  },
+  "haram-python:django-build-resolver": {
+    "agent": "django-build-resolver",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-python"
+  },
+  "haram-python:django-reviewer": {
+    "agent": "django-reviewer",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-python"
+  },
+  "haram-python:fastapi-reviewer": {
+    "agent": "fastapi-reviewer",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-python"
+  },
+  "haram-python:python-reviewer": {
+    "agent": "python-reviewer",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-python"
+  },
+  "haram-python:pytorch-build-resolver": {
+    "agent": "pytorch-build-resolver",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-python"
+  },
+  "haram-web:a11y-architect": {
+    "agent": "a11y-architect",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-web"
+  },
+  "haram-web:react-build-resolver": {
+    "agent": "react-build-resolver",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-web"
+  },
+  "haram-web:react-reviewer": {
+    "agent": "react-reviewer",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-web"
+  },
+  "haram-web:typescript-reviewer": {
+    "agent": "typescript-reviewer",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-web"
+  },
+  "haram-web:vue-reviewer": {
+    "agent": "vue-reviewer",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram-web"
+  },
+  "haram:architect": {
+    "agent": "architect",
+    "group": "design",
+    "model": "fable",
+    "pack": "haram"
+  },
+  "haram:build-error-resolver": {
+    "agent": "build-error-resolver",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram"
+  },
+  "haram:code-architect": {
+    "agent": "code-architect",
+    "group": "deep",
+    "model": "opus",
+    "pack": "haram"
+  },
+  "haram:code-explorer": {
+    "agent": "code-explorer",
+    "group": "lookup",
+    "model": "haiku",
+    "pack": "haram"
+  },
+  "haram:code-reviewer": {
+    "agent": "code-reviewer",
+    "group": "deep",
+    "model": "opus",
+    "pack": "haram"
+  },
+  "haram:code-simplifier": {
+    "agent": "code-simplifier",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram"
+  },
+  "haram:comment-analyzer": {
+    "agent": "comment-analyzer",
+    "group": "lookup",
+    "model": "haiku",
+    "pack": "haram"
+  },
+  "haram:commit-reviewer": {
+    "agent": "commit-reviewer",
+    "group": "lookup",
+    "model": "haiku",
+    "pack": "haram"
+  },
+  "haram:database-reviewer": {
+    "agent": "database-reviewer",
+    "group": "deep",
+    "model": "opus",
+    "pack": "haram"
+  },
+  "haram:doc-updater": {
+    "agent": "doc-updater",
+    "group": "lookup",
+    "model": "haiku",
+    "pack": "haram"
+  },
+  "haram:docs-lookup": {
+    "agent": "docs-lookup",
+    "group": "lookup",
+    "model": "haiku",
+    "pack": "haram"
+  },
+  "haram:e2e-runner": {
+    "agent": "e2e-runner",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram"
+  },
+  "haram:performance-optimizer": {
+    "agent": "performance-optimizer",
+    "group": "deep",
+    "model": "opus",
+    "pack": "haram"
+  },
+  "haram:planner": {
+    "agent": "planner",
+    "group": "design",
+    "model": "fable",
+    "pack": "haram"
+  },
+  "haram:pr-test-analyzer": {
+    "agent": "pr-test-analyzer",
+    "group": "deep",
+    "model": "opus",
+    "pack": "haram"
+  },
+  "haram:refactor-cleaner": {
+    "agent": "refactor-cleaner",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram"
+  },
+  "haram:security-reviewer": {
+    "agent": "security-reviewer",
+    "group": "deep",
+    "model": "opus",
+    "pack": "haram"
+  },
+  "haram:silent-failure-hunter": {
+    "agent": "silent-failure-hunter",
+    "group": "deep",
+    "model": "opus",
+    "pack": "haram"
+  },
+  "haram:spec-miner": {
+    "agent": "spec-miner",
+    "group": "deep",
+    "model": "opus",
+    "pack": "haram"
+  },
+  "haram:tdd-guide": {
+    "agent": "tdd-guide",
+    "group": "build",
+    "model": "sonnet",
+    "pack": "haram"
+  },
+  "haram:type-design-analyzer": {
+    "agent": "type-design-analyzer",
+    "group": "deep",
+    "model": "opus",
+    "pack": "haram"
+  }
+}

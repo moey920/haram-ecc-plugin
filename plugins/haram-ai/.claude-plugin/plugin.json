@@ -1,0 +1,16 @@
+{
+  "name": "haram-ai",
+  "description": "AI · 에이전트 — LLM 앱 · 에이전트 설계 · RAG · 평가 · 프롬프트 캐싱 · MCP 서버 · 머신러닝 엔지니어링",
+  "author": {
+    "name": "moey920"
+  },
+  "homepage": "https://github.com/moey920/haram-ecc-plugin",
+  "repository": "https://github.com/moey920/haram-ecc-plugin",
+  "license": "MIT",
+  "keywords": [
+    "haram",
+    "ecc",
+    "agents",
+    "skills"
+  ]
+}

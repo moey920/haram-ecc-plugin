@@ -1,0 +1,16 @@
+{
+  "name": "haram",
+  "description": "핵심 — 모든 프로젝트 공통 — 계획 · 설계 · 코드 검토 · 테스트 · 보안 · git · 배포, 자동 안전 훅, 에이전트 자동 배정, 모델 바꾸기",
+  "author": {
+    "name": "moey920"
+  },
+  "homepage": "https://github.com/moey920/haram-ecc-plugin",
+  "repository": "https://github.com/moey920/haram-ecc-plugin",
+  "license": "MIT",
+  "keywords": [
+    "haram",
+    "ecc",
+    "agents",
+    "skills"
+  ]
+}

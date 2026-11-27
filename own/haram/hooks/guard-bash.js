@@ -2,8 +2,10 @@
 'use strict';
 // PreToolUse(Bash): 되돌리기 어려운 명령은 막거나(deny) 사용자 확인(ask)을 받는다.
 // 규칙 하나를 끄려면 설정 hooks.disable 에 규칙 이름을 넣는다(README 「자동 안전 훅」).
+// 자동 모드 · 권한 건너뛰기 모드에서는 'ask' 를 내지 않고 그 모드의 판단에 맡긴다(lib/common deferAsk).
+// 'deny' 와 설정으로 지정한 보호 대상(protect)은 모드와 상관없이 그대로다.
 
-const { readInput, loadConfig, hooksOff, ruleOff, decide } = require('./lib/common');
+const { readInput, loadConfig, hooksOff, ruleOff, deferAsk, decide } = require('./lib/common');
 
 // 따옴표 안 글자와 here-doc 본문을 지운다 — echo "rm -rf /" 같은 설명 글을 명령으로 오해하지 않게.
 function stripQuoted(cmd) {
@@ -11,6 +13,21 @@ function stripQuoted(cmd) {
     .replace(/<<-?\s*['"]?([A-Za-z_][A-Za-z0-9_]*)['"]?[^\n]*\n[\s\S]*?\n\s*\1\b/g, ' ')
     .replace(/'[^']*'/g, "''")
     .replace(/"(?:[^"\\]|\\.)*"/g, '""');
+}
+
+// here-doc 본문만 지운다(따옴표는 둔다) — 코드 파일을 고치는 스크립트 안의 SQL 글자를 명령으로 보지 않게.
+function stripHeredocs(cmd) {
+  return cmd.replace(/<<-?\s*['"]?([A-Za-z_][A-Za-z0-9_]*)['"]?[^\n]*\n[\s\S]*?\n\s*\1\b/g, ' ');
+}
+
+// 한 토막의 첫 명령 이름(앞의 VAR=값 · sudo · env · time · 괄호는 건너뛴다)
+function firstCommand(seg) {
+  const toks = seg.replace(/^[\s($]+/, '').split(/\s+/).filter(Boolean);
+  for (const t of toks) {
+    if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(t) || t === 'sudo' || t === 'env' || t === 'time' || t === 'nohup' || t === 'exec') continue;
+    return t.replace(/^.*\//, '');
+  }
+  return '';
 }
 
 function segments(cmd) {
@@ -38,6 +55,55 @@ function rmRoot(stripped) {
     if (r && f && targets.some(x => DANGEROUS_RM_TARGETS.has(x) || DANGEROUS_RM_TARGETS.has(x.replace(/\/$/, '')))) return true;
   }
   return false;
+}
+
+// 받은 내용을 「프로그램으로」 돌리는지 본다. 데이터로만 읽는 것은 통과:
+//   curl … | python3 -c '…' · | python3 -m json.tool · | node -e '…' · | jq · | bash -c '…' · | python3 내파일.py
+// 프로그램으로 돌리는 것: curl … | bash · | sh -s · | python3 · | python3 - · | node
+const INTERP = /^(?:sh|bash|zsh|dash|ksh|python[0-9.]*|node|perl|ruby|php)$/;
+function inlineFlag(cmd, tok) {
+  if (/^(?:sh|bash|zsh|dash|ksh)$/.test(cmd)) return /^-[a-zA-Z]*c[a-zA-Z]*$/.test(tok) && !/s/.test(tok) ? 'safe' : (/^-[a-zA-Z]*s/.test(tok) ? 'exec' : null);
+  if (/^python/.test(cmd)) return /^-[a-zA-Z]*[cm]$/.test(tok) ? 'safe' : null;
+  if (cmd === 'node') return /^(?:-e|--eval|-p|--print)$/.test(tok) ? 'safe' : null;
+  if (cmd === 'perl') return /^-[a-zA-Z]*[eE][a-zA-Z]*$/.test(tok) ? 'safe' : null;
+  if (cmd === 'ruby') return tok === '-e' ? 'safe' : null;
+  if (cmd === 'php') return tok === '-r' ? 'safe' : null;
+  return null;
+}
+function pipeToShell(stripped) {
+  if (!/\b(?:curl|wget)\b/.test(stripped)) return false;
+  for (const line of stripped.split(/\|\||&&|[;\n]/)) {
+    const stages = line.split('|');
+    const from = stages.findIndex(st => /\b(?:curl|wget)\b/.test(st));
+    if (from < 0) continue;
+    for (const st of stages.slice(from + 1)) {
+      const toks = st.trim().split(/\s+/).filter(Boolean);
+      while (toks.length && (toks[0] === 'sudo' || toks[0] === 'env' || /^[A-Za-z_][A-Za-z0-9_]*=/.test(toks[0]))) toks.shift();
+      const cmd = (toks[0] || '').replace(/^.*\//, '');
+      if (!INTERP.test(cmd)) continue;
+      let verdict = 'exec';
+      for (const tok of toks.slice(1)) {
+        const f = inlineFlag(cmd, tok);
+        if (f) { verdict = f; break; }
+        if (tok === '-') { verdict = 'exec'; break; }
+        if (tok.startsWith('-')) continue;
+        verdict = 'safe'; // 내 컴퓨터의 스크립트 파일을 돌리고, 받은 내용은 그 입력(데이터)일 뿐
+        break;
+      }
+      if (verdict === 'exec') return true;
+    }
+  }
+  return false;
+}
+
+// SQL · 그래프 삭제 낱말을 볼 범위. DB 프로그램(sqlite3 · psql · cypher-shell · redis-cli …)을 부르면 전부,
+// 아니면 here-doc 본문(코드 편집 스크립트)과 읽기 명령(grep · cat · git …) 토막은 빼고 본다.
+const DB_CLIENT = /\b(?:sqlite3|psql|mysql|mariadb|cypher-shell|redis-cli|mongosh|mongo|clickhouse(?:-client)?|duckdb|sqlcmd|cqlsh)\b/;
+const READ_ONLY = new Set(['grep', 'egrep', 'fgrep', 'rg', 'ag', 'ack', 'git', 'echo', 'printf', 'cat', 'head', 'tail', 'less', 'more',
+  'sed', 'awk', 'wc', 'sort', 'uniq', 'diff', 'find', 'ls', 'jq', 'tee', 'cut', 'tr', 'nl', 'column']);
+function sqlScope(full, stripped) {
+  if (DB_CLIENT.test(stripped)) return full;
+  return segments(stripHeredocs(full)).filter(seg => !READ_ONLY.has(firstCommand(seg))).join('\n');
 }
 
 const GIT = String.raw`\bgit\s+(?:-C\s+\S+\s+|-c\s+\S+\s+)*`;
@@ -76,17 +142,16 @@ const RULES = [
   { id: 'compose-down-volumes', level: 'ask', on: 'stripped',
     re: /\bdocker[\s-]compose\b[^\n]*\bdown\b[^\n]*\s(?:-v\b|--volumes\b)/,
     msg: 'docker compose down -v 는 볼륨(데이터)까지 지워요.' },
-  { id: 'sql-drop', level: 'ask', on: 'full',
+  { id: 'sql-drop', level: 'ask', on: 'sql',
     re: /\bDROP\s+(?:TABLE|DATABASE|SCHEMA|INDEX|VIEW|COLLECTION|KEYSPACE)\b|\bTRUNCATE\s+(?:TABLE\s+)?[A-Za-z_"`]|\bDELETE\s+FROM\s+[A-Za-z_."`]+\s*(?:;|$|["'])/i,
     msg: 'DB 테이블 · 데이터를 지우는 SQL 이에요.' },
-  { id: 'graph-delete', level: 'ask', on: 'full', re: /\bDETACH\s+DELETE\b|\bFLUSH(?:ALL|DB)\b|\bdropDatabase\s*\(/i,
+  { id: 'graph-delete', level: 'ask', on: 'sql', re: /\bDETACH\s+DELETE\b|\bFLUSH(?:ALL|DB)\b|\bdropDatabase\s*\(/i,
     msg: '그래프 DB · Redis · MongoDB 데이터를 지우는 명령이에요.' },
   { id: 'k8s-delete', level: 'ask', on: 'stripped', re: /\bkubectl\s+delete\b|\bhelm\s+(?:uninstall|delete)\b/,
     msg: '쿠버네티스 자원을 지워요.' },
   { id: 'terraform-destroy', level: 'ask', on: 'stripped', re: /\bterraform\s+(?:destroy\b|apply\b[^\n]*-destroy\b)/,
     msg: 'terraform 으로 인프라를 지워요.' },
-  { id: 'pipe-to-shell', level: 'ask', on: 'full',
-    re: /\b(?:curl|wget)\b[^|\n]*\|\s*(?:sudo\s+)?(?:sh|bash|zsh|python3?|node)\b/,
+  { id: 'pipe-to-shell', level: 'ask', on: 'stripped', test: pipeToShell,
     msg: '인터넷에서 받은 스크립트를 바로 실행해요.' },
   { id: 'chmod-777', level: 'ask', on: 'stripped', re: /\bchmod\s+(?:-[a-zA-Z]+\s+)*0?777\b/,
     msg: '누구나 쓰고 실행할 수 있게 권한을 열어요.' },
@@ -110,7 +175,8 @@ function checkProtect(full, cfg) {
   const lower = full.toLowerCase();
   const hits = [];
   for (const port of p.ports || []) {
-    if (new RegExp(`(?<![0-9])${String(port)}(?![0-9])`).test(full)) hits.push(`포트 ${port}`);
+    // 접속 모양일 때만 — 문서 · 검색어 안의 숫자(「Neo4j 7687 쓰기 금지」)는 보지 않는다
+    if (new RegExp(String.raw`(?:[:@=]\s*|(?:^|\s)-p\s*|--port[=\s]\s*|port["']?\s*[=:]\s*)${String(port)}(?![0-9])`, 'i').test(full)) hits.push(`포트 ${port}`);
   }
   for (const h of p.hosts || []) if (h && lower.includes(String(h).toLowerCase())) hits.push(`주소 ${h}`);
   for (const d of p.paths || []) if (d && full.includes(String(d))) hits.push(`경로 ${d}`);
@@ -133,27 +199,35 @@ function checkTrailers(full, cfg) {
   return hit ? `커밋 메시지에 금지된 줄(${hit})이 있어요. 그 줄을 빼고 다시 커밋해 주세요.` : null;
 }
 
+function evaluate(full, cfg) {
+  const stripped = stripQuoted(full);
+  let sql = null;
+  const denies = []; const asks = [];
+  for (const r of RULES) {
+    if (ruleOff(cfg, r.id)) continue;
+    const text = r.on === 'full' ? full : r.on === 'sql' ? (sql = sql === null ? sqlScope(full, stripped) : sql) : stripped;
+    const hit = r.test ? r.test(text) : r.re.test(text);
+    if (hit) r.level === 'deny' ? denies.push(r.msg) : asks.push({ id: r.id, msg: r.msg });
+  }
+  if (!ruleOff(cfg, 'commit-trailer')) { const m = checkTrailers(full, cfg); if (m) denies.push(m); }
+  return { denies, asks };
+}
+
 function main() {
   const input = readInput();
   const cfg = loadConfig(input);
   if (hooksOff(cfg)) return;
   const full = String((input.tool_input && input.tool_input.command) || '');
   if (!full.trim()) return;
-  const stripped = stripQuoted(full);
 
-  const denies = []; const asks = [];
-  for (const r of RULES) {
-    if (ruleOff(cfg, r.id)) continue;
-    const text = r.on === 'full' ? full : stripped;
-    const hit = r.test ? r.test(text) : r.re.test(text);
-    if (hit) (r.level === 'deny' ? denies : asks).push(r.msg);
-  }
-  if (!ruleOff(cfg, 'commit-trailer')) { const m = checkTrailers(full, cfg); if (m) denies.push(m); }
-  if (!ruleOff(cfg, 'protect')) { const m = checkProtect(full, cfg); if (m) asks.push(m); }
+  const { denies, asks } = evaluate(full, cfg);
+  if (!ruleOff(cfg, 'protect')) { const m = checkProtect(full, cfg); if (m) asks.push({ id: 'protect', msg: m }); }
 
   if (denies.length) return decide('deny', [...new Set(denies)].join(' '));
-  if (asks.length) return decide('ask', [...new Set(asks)].join(' ') + ' 실행할까요?');
+  // 자동 모드 · 권한 건너뛰기 모드: 보호 대상(protect) 말고는 묻지 않고 그 모드의 판단에 맡긴다
+  const left = deferAsk(input, cfg) ? asks.filter(a => a.id === 'protect') : asks;
+  if (left.length) return decide('ask', [...new Set(left.map(a => a.msg))].join(' ') + ' 실행할까요?');
 }
 
 if (require.main === module) main();
-module.exports = { stripQuoted, rmRoot, RULES, checkProtect, checkTrailers };
+module.exports = { stripQuoted, stripHeredocs, rmRoot, pipeToShell, sqlScope, evaluate, RULES, checkProtect, checkTrailers };

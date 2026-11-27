@@ -71,6 +71,18 @@ function ruleOff(cfg, id) {
   return list.map(String).includes(id);
 }
 
+// 사용자가 「묻지 말고 진행」을 고른 권한 모드. 이때는 Claude Code 가 스스로 판단한다
+// (auto 는 자동 모드 판단기가 위험한 명령을 따로 막는다). 이 모드에서 훅이 'ask' 를 내면
+// 판단기보다 먼저 사용자에게 묻게 되어, 사용자가 고른 모드를 훅이 뒤집는다.
+const NO_ASK_MODES = new Set(['auto', 'bypassPermissions', 'dontAsk']);
+
+// 'ask' 를 내지 않고 그 모드의 판단에 맡길지. 'deny' 규칙은 모드와 상관없이 그대로 막는다.
+// 자동 모드에서도 계속 물으려면 설정 hooks.askInAutoMode = true.
+function deferAsk(input, cfg) {
+  if (cfg && cfg.hooks && cfg.hooks.askInAutoMode === true) return false;
+  return NO_ASK_MODES.has(String((input && input.permission_mode) || ''));
+}
+
 function emit(obj) {
   process.stdout.write(JSON.stringify(obj));
 }
@@ -87,6 +99,6 @@ function decide(decision, reason) {
 }
 
 module.exports = {
-  readInput, loadConfig, hooksOff, ruleOff, emit, decide,
+  readInput, loadConfig, hooksOff, ruleOff, deferAsk, emit, decide,
   claudeDir, projectDir, userConfigPath, projectConfigPath, readJson,
 };

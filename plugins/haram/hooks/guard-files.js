@@ -4,11 +4,12 @@
 //   secret       — 비밀값(열쇠 · 토큰)이 git 에 올라갈 수 있는 파일에 들어가면 확인을 받는다.
 //   lint-config  — 이미 있는 검사 설정(eslint · ruff · mypy 등)을 고치면 확인을 받는다.
 //                  오류를 고치지 않고 검사를 느슨하게 만드는 것을 막으려는 것이다.
+// 자동 모드 · 권한 건너뛰기 모드에서는 묻지 않고 그 모드의 판단에 맡긴다(lib/common deferAsk).
 
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { readInput, loadConfig, hooksOff, ruleOff, decide } = require('./lib/common');
+const { readInput, loadConfig, hooksOff, ruleOff, deferAsk, decide } = require('./lib/common');
 
 const SECRET_PATTERNS = [
   [/-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY-----/, '개인 키'],
@@ -52,7 +53,7 @@ function gitIgnored(file) {
 function main() {
   const input = readInput();
   const cfg = loadConfig(input);
-  if (hooksOff(cfg)) return;
+  if (hooksOff(cfg) || deferAsk(input, cfg)) return;
   const ti = input.tool_input || {};
   const file = ti.file_path || ti.notebook_path || '';
   if (!file) return;

@@ -37,6 +37,7 @@ description: 지금 프로젝트에 haram 안전 설정(.claude/haram.json)을 �
 - `commit.forbidTrailers`: 이 줄이 들어간 `git commit` 은 막는다.
 - `markdown.fullwidthTilde`: 한국어 .md 에서 범위 물결표(~)를 전각 ～ 로 바꾸라고 알려 준다(기본 켜짐).
 - `hooks.disable`: 끌 규칙 이름. `no-verify` · `rm-root` · `disk-wipe` · `force-push` · `reset-hard` · `git-clean` · `branch-delete` · `discard-changes` · `docker-prune` · `compose-down-volumes` · `sql-drop` · `graph-delete` · `k8s-delete` · `terraform-destroy` · `pipe-to-shell` · `chmod-777` · `sudo-rm` · `protect` · `commit-trailer` · `secret` · `lint-config` · `md-tilde` · `model-override` · `routing`.
+- `hooks.askInAutoMode`: `true` 면 자동 모드(`auto`) · 권한 건너뛰기 모드에서도 물어보기 규칙이 묻는다. 기본은 `false` — 그 모드의 판단에 맡기고, 막기 규칙과 `protect` 만 그대로 둔다.
 - 모든 haram 훅을 잠깐 끄려면 환경변수 `HARAM_HOOKS=off`.
 
 모델 설정(`models`)은 `/haram:models` 로 바꾼다.

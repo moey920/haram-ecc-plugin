@@ -61,6 +61,17 @@ test('확인 받기: 강제 push · reset --hard · 볼륨 삭제 · DROP', () =
   ]) assert.equal(decision(bash(c)), 'ask', c);
 });
 
+test('통과: 뒤에 이어진 다른 명령의 옵션을 git 옵션으로 보지 않음', () => {
+  for (const c of [
+    'git add a.py && git commit -q -m "fix: x" && git log --oneline -1; grep -n "def x" a.py',
+    'git commit -m "x"; sed -n 1,5p a.py',
+    'git push origin main && rm -f /tmp/x.lock',
+    'git reset --soft HEAD~1 && ls --hard-dereference',
+  ]) assert.equal(bash(c), null, c);
+  assert.equal(decision(bash('git commit -q -n -m "x" && ls')), 'deny');
+  assert.equal(decision(bash('ls && git push -f origin main')), 'ask');
+});
+
 test('통과: 받은 내용을 데이터로만 읽기 · 코드 편집 스크립트 안의 SQL · 검색어 안의 SQL', () => {
   for (const c of [
     `curl -s http://127.0.0.1:8000/api/health | python3 -c "import json,sys;print(json.load(sys.stdin))"`,

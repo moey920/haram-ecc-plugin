@@ -107,31 +107,32 @@ function sqlScope(full, stripped) {
 }
 
 const GIT = String.raw`\bgit\s+(?:-C\s+\S+\s+|-c\s+\S+\s+)*`;
+// 각 규칙은 한 명령 토막 안에서만 본다([^\n;&|]*) — 「git commit -m … && grep -n x」의 -n 을 커밋 옵션으로 잘못 잡지 않게(11/27)
 const RULES = [
   // ── 막기(deny)
   { id: 'no-verify', level: 'deny', on: 'stripped',
-    re: new RegExp(GIT + String.raw`(?:commit|push|merge|rebase|cherry-pick|am)\b[^\n]*\s--no-verify\b`),
+    re: new RegExp(GIT + String.raw`(?:commit|push|merge|rebase|cherry-pick|am)\b[^\n;&|]*\s--no-verify\b`),
     msg: 'git 검사 훅을 건너뛰는 --no-verify 는 막았어요. 검사가 실패한 원인을 고쳐 주세요.' },
   { id: 'no-verify', level: 'deny', on: 'stripped',
-    re: new RegExp(GIT + String.raw`commit\b[^\n]*\s-[a-zA-Z]*n[a-zA-Z]*(?=\s|$)`),
+    re: new RegExp(GIT + String.raw`commit\b[^\n;&|]*\s-[a-zA-Z]*n[a-zA-Z]*(?=\s|$)`),
     msg: 'git commit -n(검사 건너뛰기)은 막았어요. 검사가 실패한 원인을 고쳐 주세요.' },
   { id: 'rm-root', level: 'deny', on: 'stripped', test: rmRoot,
     msg: '루트 · 홈 같은 시스템 폴더를 통째로 지우는 rm -rf 는 막았어요.' },
   { id: 'disk-wipe', level: 'deny', on: 'stripped',
-    re: /\bmkfs(?:\.\w+)?\s|\bdd\b[^\n]*\bof=\/dev\/(?:sd|nvme|hd|vd|xvd|disk|mmcblk)|>\s*\/dev\/(?:sd|nvme|hd|vd)[a-z0-9]/,
+    re: /\bmkfs(?:\.\w+)?\s|\bdd\b[^\n;&|]*\bof=\/dev\/(?:sd|nvme|hd|vd|xvd|disk|mmcblk)|>\s*\/dev\/(?:sd|nvme|hd|vd)[a-z0-9]/,
     msg: '디스크를 덮어쓰는 명령(mkfs · dd of=/dev/…)은 막았어요.' },
   { id: 'fork-bomb', level: 'deny', on: 'stripped', re: /:\(\)\s*\{\s*:\s*\|\s*:\s*&\s*\}\s*;\s*:/,
     msg: '시스템을 멈추게 하는 명령은 막았어요.' },
 
   // ── 확인 받기(ask)
   { id: 'force-push', level: 'ask', on: 'stripped',
-    re: new RegExp(GIT + String.raw`push\b[^\n]*(?:\s--force(?:-with-lease|-if-includes)?\b|\s-[a-zA-Z]*f[a-zA-Z]*(?=\s|$)|\s\+[^\s]+)`),
+    re: new RegExp(GIT + String.raw`push\b[^\n;&|]*(?:\s--force(?:-with-lease|-if-includes)?\b|\s-[a-zA-Z]*f[a-zA-Z]*(?=\s|$)|\s\+[^\s]+)`),
     msg: '강제 push 는 원격 기록을 덮어써요.' },
-  { id: 'reset-hard', level: 'ask', on: 'stripped', re: new RegExp(GIT + String.raw`reset\b[^\n]*\s--hard\b`),
+  { id: 'reset-hard', level: 'ask', on: 'stripped', re: new RegExp(GIT + String.raw`reset\b[^\n;&|]*\s--hard\b`),
     msg: 'git reset --hard 는 커밋하지 않은 변경을 지워요.' },
-  { id: 'git-clean', level: 'ask', on: 'stripped', re: new RegExp(GIT + String.raw`clean\b[^\n]*\s-[a-zA-Z]*f`),
+  { id: 'git-clean', level: 'ask', on: 'stripped', re: new RegExp(GIT + String.raw`clean\b[^\n;&|]*\s-[a-zA-Z]*f`),
     msg: 'git clean -f 는 추적하지 않는 파일을 지워요.' },
-  { id: 'branch-delete', level: 'ask', on: 'stripped', re: new RegExp(GIT + String.raw`branch\b[^\n]*\s(?:-D\b|--delete\s+--force\b|-d\s+-f\b)`),
+  { id: 'branch-delete', level: 'ask', on: 'stripped', re: new RegExp(GIT + String.raw`branch\b[^\n;&|]*\s(?:-D\b|--delete\s+--force\b|-d\s+-f\b)`),
     msg: '합치지 않은 브랜치를 강제로 지워요.' },
   { id: 'discard-changes', level: 'ask', on: 'stripped',
     re: new RegExp(GIT + String.raw`(?:checkout\s+(?:--\s+)?\.(?=\s|$)|restore\s+(?:--worktree\s+)?\.(?=\s|$)|stash\s+(?:drop|clear)\b)`),
@@ -140,7 +141,7 @@ const RULES = [
     re: /\bdocker\s+(?:system|volume|image|container|builder|network)\s+prune\b|\bdocker\s+volume\s+rm\b/,
     msg: 'docker 정리 · 볼륨 삭제는 데이터를 지울 수 있어요.' },
   { id: 'compose-down-volumes', level: 'ask', on: 'stripped',
-    re: /\bdocker[\s-]compose\b[^\n]*\bdown\b[^\n]*\s(?:-v\b|--volumes\b)/,
+    re: /\bdocker[\s-]compose\b[^\n;&|]*\bdown\b[^\n;&|]*\s(?:-v\b|--volumes\b)/,
     msg: 'docker compose down -v 는 볼륨(데이터)까지 지워요.' },
   { id: 'sql-drop', level: 'ask', on: 'sql',
     re: /\bDROP\s+(?:TABLE|DATABASE|SCHEMA|INDEX|VIEW|COLLECTION|KEYSPACE)\b|\bTRUNCATE\s+(?:TABLE\s+)?[A-Za-z_"`]|\bDELETE\s+FROM\s+[A-Za-z_."`]+\s*(?:;|$|["'])/i,
@@ -149,7 +150,7 @@ const RULES = [
     msg: '그래프 DB · Redis · MongoDB 데이터를 지우는 명령이에요.' },
   { id: 'k8s-delete', level: 'ask', on: 'stripped', re: /\bkubectl\s+delete\b|\bhelm\s+(?:uninstall|delete)\b/,
     msg: '쿠버네티스 자원을 지워요.' },
-  { id: 'terraform-destroy', level: 'ask', on: 'stripped', re: /\bterraform\s+(?:destroy\b|apply\b[^\n]*-destroy\b)/,
+  { id: 'terraform-destroy', level: 'ask', on: 'stripped', re: /\bterraform\s+(?:destroy\b|apply\b[^\n;&|]*-destroy\b)/,
     msg: 'terraform 으로 인프라를 지워요.' },
   { id: 'pipe-to-shell', level: 'ask', on: 'stripped', test: pipeToShell,
     msg: '인터넷에서 받은 스크립트를 바로 실행해요.' },

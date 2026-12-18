@@ -8,7 +8,7 @@
 | `haram-python` | 파이썬 | 5 | 10 | 2 | 켬 |
 | `haram-web` | 웹 화면 · JS/TS | 5 | 25 | 4 | 켬 |
 | `haram-backend` | 서버 · 데이터 · 인프라 | 6 | 31 | 6 | 켬 |
-| `haram-app` | 모바일 앱 | 4 | 12 | 4 | 필요할 때 |
+| `haram-app` | 모바일 앱 | 4 | 14 | 4 | 필요할 때 |
 | `haram-ai` | AI · 에이전트 | 3 | 29 | 0 | 켬 |
 | `haram-more` | 그 밖의 언어 · 도구 | 13 | 21 | 9 | 필요할 때 |
 
@@ -98,6 +98,7 @@
 ## `haram-app` 스킬 · 명령
 
 스킬: `android-clean-architecture` · `compose-multiplatform-patterns` · `dart-flutter-patterns` · `flutter-dart-code-review` · `foundation-models-on-device` · `ios-icon-gen` · `liquid-glass-design` · `react-native-patterns` · `swift-actor-persistence` · `swift-concurrency-6-2` · `swift-protocol-di-testing` · `swiftui-patterns`
+가져온 스킬: `apple-design`([emilkowalski/skills](https://github.com/emilkowalski/skills) · MIT) · `animation-performance`([emilkowalski/skills](https://github.com/emilkowalski/skills) · MIT)
 명령: `/haram-app:flutter-build` · `/haram-app:flutter-review` · `/haram-app:flutter-test` · `/haram-app:gradle-build`
 
 ## `haram-ai` 스킬 · 명령

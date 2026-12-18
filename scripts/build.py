@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""원본 ECC + 구성표(config/) + 우리 것(own/) → plugins/<묶음>/ 과 마켓 목록을 만든다.
+"""원본 ECC + 구성표(config/) + 우리 것(own/) + 바깥 스킬(third_party/) → plugins/<묶음>/ 과 마켓 목록을 만든다.
 
     python3 scripts/build.py            # 만들기
     python3 scripts/build.py --check    # 만든 결과가 저장소와 같은지만 확인(CI 용)
@@ -86,16 +86,38 @@ def upstream_version(up: Path) -> str:
         return "?"
 
 
-def validate(packs: dict, exclude: dict, models: dict, inv: dict, lenient: bool) -> tuple[list[str], dict]:
+def load_third_party() -> list[dict]:
+    """config/third_party.toml — 바깥 저장소에서 가져온 스킬(없으면 빈 목록)."""
+    return load("third_party.toml").get("skills", []) if (CFG / "third_party.toml").exists() else []
+
+
+def validate(packs: dict, exclude: dict, models: dict, inv: dict, lenient: bool, third: list[dict] | None = None) -> tuple[list[str], dict]:
     warnings: list[str] = []
     errors: list[str] = []
     seen: dict[tuple[str, str], str] = {}
+    for t in third or []:  # 바깥 스킬 — 폴더 · 라이선스 · 출처가 다 있어야 하고, 원본 · 다른 묶음 스킬과 이름이 겹치면 안 된다
+        name, pack = t.get("name", ""), t.get("pack", "")
+        src = ROOT / t.get("dir", "") / name
+        if pack not in packs:
+            errors.append(f"third_party.toml {name}: 없는 묶음 {pack!r}")
+        if not (src / "SKILL.md").is_file():
+            errors.append(f"third_party.toml {name}: {src.relative_to(ROOT)}/SKILL.md 가 없어요")
+        if not (ROOT / t.get("dir", "") / "LICENSE").is_file():
+            errors.append(f"third_party.toml {name}: {t.get('dir')}/LICENSE 가 없어요")
+        for k in ("repo", "commit", "license"):
+            if not t.get(k):
+                errors.append(f"third_party.toml {name}: {k} 가 비었어요")
+        if name in inv["skills"]:
+            errors.append(f"third_party.toml {name}: 원본 ECC 스킬과 이름이 같아요")
+        if ("skills", name) in seen:
+            errors.append(f"skills/{name} 가 바깥 스킬 목록에 두 번 있어요")
+        seen[("skills", name)] = pack
     for pack, spec in packs.items():
         items = {"agents": list(spec.get("agents", {})), "skills": spec.get("skills", []), "commands": spec.get("commands", [])}
         for kind, names in items.items():
             for n in names:
                 key = (kind, n)
-                if key in seen:
+                if key in seen:  # 바깥 스킬과 같은 이름도 여기서 걸린다
                     errors.append(f"{kind}/{n} 가 두 곳에 있어요: {seen[key]} · {pack}")
                 seen[key] = pack
                 if n not in inv[kind]:
@@ -194,7 +216,7 @@ def routing_md(pack: str, spec: dict, models: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def build(dest: Path, up: Path, packs: dict, models: dict, inv: dict, lenient: bool) -> dict:
+def build(dest: Path, up: Path, packs: dict, models: dict, inv: dict, lenient: bool, third: list[dict] | None = None) -> dict:
     if dest.exists():
         shutil.rmtree(dest)
     dest.mkdir(parents=True)
@@ -226,6 +248,12 @@ def build(dest: Path, up: Path, packs: dict, models: dict, inv: dict, lenient: b
         if own.is_dir():
             copytree(own, out)
             n["skills"] += len(list((own / "skills").glob("*/SKILL.md"))) if (own / "skills").is_dir() else 0
+        for t in third or []:
+            if t["pack"] == pack:
+                dst = out / "skills" / t["name"]
+                copytree(ROOT / t["dir"] / t["name"], dst)
+                shutil.copy2(ROOT / t["dir"] / "LICENSE", dst / "LICENSE")
+                n["skills"] += 1
         if pack != CORE:  # 다른 묶음은 배정 안내 훅만 가져간다
             (out / "hooks" / "lib").mkdir(parents=True, exist_ok=True)
             shutil.copy2(OWN / CORE / "hooks" / "session-routing.js", out / "hooks" / "session-routing.js")
@@ -269,7 +297,7 @@ def marketplace(packs: dict) -> dict:
     }
 
 
-def catalog_md(packs: dict, models: dict, counts: dict, up_cfg: dict, version: str, warnings: list[str]) -> str:
+def catalog_md(packs: dict, models: dict, counts: dict, up_cfg: dict, version: str, warnings: list[str], third: list[dict] | None = None) -> str:
     L = [
         "# 묶음 목록 (자동 생성 — 손으로 고치지 않는다)",
         "",
@@ -291,6 +319,9 @@ def catalog_md(packs: dict, models: dict, counts: dict, up_cfg: dict, version: s
         own = OWN / p / "skills"
         if own.is_dir():
             L.append("우리가 만든 스킬: " + " · ".join(f"`{d.name}`" for d in sorted(own.iterdir()) if d.is_dir()))
+        mine = [t for t in third or [] if t["pack"] == p]
+        if mine:
+            L.append("가져온 스킬: " + " · ".join(f"`{t['name']}`([{t['repo'].removeprefix('https://github.com/')}]({t['repo']}) · {t['license'].split(' ·')[0]})" for t in mine))
         if s.get("commands"):
             L.append("명령: " + " · ".join(f"`/{p}:{x}`" for x in s["commands"]))
     if warnings:
@@ -328,11 +359,12 @@ def main() -> int:
         models = load("models.toml")
         up = ensure_upstream(up_cfg["repo"], up_cfg["commit"], args.upstream)
         inv = inventory(up)
-        warnings, _ = validate(packs, exclude, models, inv, args.lenient)
+        third = load_third_party()
+        warnings, _ = validate(packs, exclude, models, inv, args.lenient, third)
         target = Path(tempfile.mkdtemp(prefix="haram-build-")) / "plugins" if args.check else OUT
-        counts = build(target, up, packs, models, inv, args.lenient)
+        counts = build(target, up, packs, models, inv, args.lenient, third)
         market = json.dumps(marketplace(packs), ensure_ascii=False, indent=2) + "\n"
-        catalog = catalog_md(packs, models, counts, up_cfg, upstream_version(up), warnings)
+        catalog = catalog_md(packs, models, counts, up_cfg, upstream_version(up), warnings, third)
         if args.check:
             diffs = trees_equal(target, OUT) if OUT.exists() else ["plugins/ 가 없어요"]
             if (ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8") != market:

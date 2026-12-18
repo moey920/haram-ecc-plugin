@@ -303,6 +303,7 @@ flowchart LR
     P["config/packs.toml<br/>무엇을 어느 묶음에"] --> B
     M["config/models.toml<br/>에이전트별 모델"] --> B
     O["own/haram/<br/>우리 훅 · 스킬"] --> B
+    T["third_party/<br/>바깥 스킬(출처 · 판 고정)"] --> B
     B --> R["plugins/ 7개<br/>+ 마켓 목록 · CATALOG.md"]
 ```
 
@@ -312,6 +313,7 @@ flowchart LR
 | 에이전트 모델 | [config/models.toml](config/models.toml) |
 | 따르는 원본 판 | [config/upstream.toml](config/upstream.toml) — `sync_upstream.py` 가 고친다 |
 | 우리가 만든 훅 · 스킬 | [own/haram/](own/haram/) — 원본 파일을 바꾸고 싶으면 같은 경로로 여기 두면 그쪽이 이긴다 |
+| 바깥 저장소의 스킬 | [config/third_party.toml](config/third_party.toml) 에 출처 · 커밋 · 라이선스 · 묶음을 적고 [third_party/](third_party/) 에 그 판 그대로 둔다(본문 무수정 · LICENSE 같이) |
 
 ```bash
 python3 scripts/build.py          # 다시 만들기 (Python 3.11 이상)

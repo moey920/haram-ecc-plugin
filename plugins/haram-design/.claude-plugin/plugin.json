@@ -1,0 +1,16 @@
+{
+  "name": "haram-design",
+  "description": "화면 디자인 — 앱 · 웹 화면의 틀 잡기 · 부품 손맛 · 움직임 성능 · Apple 방식 마무리 — impeccable · emil-design-eng · animation-performance · apple-design 을 쓰는 순서까지",
+  "author": {
+    "name": "moey920"
+  },
+  "homepage": "https://github.com/moey920/haram-ecc-plugin",
+  "repository": "https://github.com/moey920/haram-ecc-plugin",
+  "license": "MIT",
+  "keywords": [
+    "haram",
+    "ecc",
+    "agents",
+    "skills"
+  ]
+}

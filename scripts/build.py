@@ -206,7 +206,8 @@ def routing_md(pack: str, spec: dict, models: dict) -> str:
             "",
         ]
     else:
-        lines += [f"## {pack} — 에이전트 자동 배정 안내 ({spec.get('title', '')})", ""]
+        lines += [f"## {pack} — {'에이전트 자동 배정 안내' if spec.get('agents') else '쓰는 때 안내'} ({spec.get('title', '')})", ""]
+    lines += [f"- {g}" for g in spec.get("guide", [])]
     for agent, when in spec.get("agents", {}).items():
         _, alias, _ = resolve_model(agent, models)
         lines.append(f"- {when} → `{pack}:{agent}` ({alias})")
@@ -252,7 +253,9 @@ def build(dest: Path, up: Path, packs: dict, models: dict, inv: dict, lenient: b
             if t["pack"] == pack:
                 dst = out / "skills" / t["name"]
                 copytree(ROOT / t["dir"] / t["name"], dst)
-                shutil.copy2(ROOT / t["dir"] / "LICENSE", dst / "LICENSE")
+                for f in ("LICENSE", "NOTICE.md"):
+                    if (ROOT / t["dir"] / f).is_file():
+                        shutil.copy2(ROOT / t["dir"] / f, dst / f)
                 n["skills"] += 1
         if pack != CORE:  # 다른 묶음은 배정 안내 훅만 가져간다
             (out / "hooks" / "lib").mkdir(parents=True, exist_ok=True)
@@ -315,7 +318,9 @@ def catalog_md(packs: dict, models: dict, counts: dict, up_cfg: dict, version: s
             g, alias, _ = resolve_model(a, models)
             L.append(f"| `{p}:{a}` | {when} | {GROUP_LABEL.get(g, '직접 지정')} | {alias} |")
     for p, s in packs.items():
-        L += ["", f"## `{p}` 스킬 · 명령", "", "스킬: " + " · ".join(f"`{x}`" for x in sorted(s.get("skills", [])))]
+        L += ["", f"## `{p}` 스킬 · 명령", ""]
+        if s.get("skills"):
+            L.append("스킬: " + " · ".join(f"`{x}`" for x in sorted(s["skills"])))
         own = OWN / p / "skills"
         if own.is_dir():
             L.append("우리가 만든 스킬: " + " · ".join(f"`{d.name}`" for d in sorted(own.iterdir()) if d.is_dir()))

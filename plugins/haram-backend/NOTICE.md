@@ -9,7 +9,10 @@
 
 ## 바깥 저장소에서 가져온 스킬(`third_party/` · `config/third_party.toml`)
 
-- `apple-design` · `animation-performance` — https://github.com/emilkowalski/skills (MIT License, Copyright (c) 2026 Emil Kowalski) ·
-  커밋 82d613b2 · `haram-app` 묶음. 스킬 폴더마다 원본 LICENSE 를 함께 넣는다. 본문은 고치지 않는다.
+모두 `haram-design` 묶음에 있다. 스킬 폴더마다 원본 LICENSE(있으면 NOTICE.md 도)를 함께 넣는다. 본문은 고치지 않는다.
+
+- `apple-design` · `animation-performance` · `emil-design-eng` — https://github.com/emilkowalski/skills
+  (MIT License, Copyright (c) 2026 Emil Kowalski) · 커밋 82d613b2
+- `impeccable` — https://github.com/pbakaus/impeccable (Apache License 2.0, Copyright 2025 Paul Bakaus) · 커밋 89dd7ea1 · v4.12.0
 
 원본 ECC 의 공식 제품이 아니며, Anthropic 의 공식 제품도 아니다.

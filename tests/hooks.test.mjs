@@ -186,6 +186,14 @@ test('배정 안내: 세션 시작 때 핵심 안내가 나온다', () => {
   assert.match(r.out.hookSpecificOutput.additionalContext, /haram:code-reviewer/);
 });
 
+test('배정 안내: 에이전트 없는 디자인 묶음도 쓰는 때 안내가 나온다', () => {
+  const js = path.join(ROOT, 'plugins', 'haram-design', 'hooks', 'session-routing.js');
+  const { home, proj } = sandbox();
+  const r = spawnSync('node', [js], { env: { PATH: process.env.PATH, HOME: home, CLAUDE_PROJECT_DIR: proj }, cwd: proj, input: '{"hook_event_name":"SessionStart"}', encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(JSON.parse(r.stdout).hookSpecificOutput.additionalContext, /haram-design:app-design/);
+});
+
 test('모델 바꾸기 명령(models.js)', () => {
   const { home, proj } = sandbox();
   const js = path.join(ROOT, 'plugins', 'haram', 'skills', 'models', 'models.js');

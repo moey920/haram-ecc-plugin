@@ -1,10 +1,10 @@
 # 바깥 저장소에서 가져온 스킬 — 원본 파일은 고치지 않는다(third_party/ 에 그 판 그대로 두고 묶음에 복사).
 # 판 올리기: 그 저장소를 새 커밋으로 받아 third_party/<폴더>/<스킬>/ 을 바꿔 넣고 commit 을 고친 뒤 `python3 scripts/build.py`.
-# 스킬 폴더마다 그 저장소의 LICENSE 를 함께 넣는다(MIT 고지 유지).
+# 스킬 폴더마다 그 저장소의 LICENSE(있으면 NOTICE.md 도)를 함께 넣는다.
 
 [[skills]]
 name = "apple-design"                 # WWDC 디자인 강연(Designing Fluid Interfaces 등)을 웹으로 옮긴 17개 항목
-pack = "haram-app"
+pack = "haram-design"
 dir = "third_party/emilkowalski-skills"
 repo = "https://github.com/emilkowalski/skills"
 commit = "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
@@ -12,8 +12,24 @@ license = "MIT · Copyright (c) 2026 Emil Kowalski"
 
 [[skills]]
 name = "animation-performance"        # apple-design 이 「../animation-performance」 로 가리키는 짝 스킬
-pack = "haram-app"
+pack = "haram-design"
 dir = "third_party/emilkowalski-skills"
 repo = "https://github.com/emilkowalski/skills"
 commit = "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
 license = "MIT · Copyright (c) 2026 Emil Kowalski"
+
+[[skills]]
+name = "emil-design-eng"              # 단추 · 창 · 전환 같은 부품의 손맛
+pack = "haram-design"
+dir = "third_party/emilkowalski-skills"
+repo = "https://github.com/emilkowalski/skills"
+commit = "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+license = "MIT · Copyright (c) 2026 Emil Kowalski"
+
+[[skills]]
+name = "impeccable"                   # 화면 설계 · 검사(v4.12.0 · 저장소의 .claude/skills/impeccable)
+pack = "haram-design"
+dir = "third_party/pbakaus-impeccable"
+repo = "https://github.com/pbakaus/impeccable"
+commit = "89dd7ea1627fa5a68fc528212293fa9e46ee8972"
+license = "Apache-2.0 · Copyright 2025 Paul Bakaus"

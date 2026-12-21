@@ -48,6 +48,14 @@
       "homepage": "https://github.com/moey920/haram-ecc-plugin"
     },
     {
+      "name": "haram-design",
+      "source": "./plugins/haram-design",
+      "description": "화면 디자인 — 앱 · 웹 화면의 틀 잡기 · 부품 손맛 · 움직임 성능 · Apple 방식 마무리 — impeccable · emil-design-eng · animation-performance · apple-design 을 쓰는 순서까지",
+      "category": "development",
+      "license": "MIT",
+      "homepage": "https://github.com/moey920/haram-ecc-plugin"
+    },
+    {
       "name": "haram-ai",
       "source": "./plugins/haram-ai",
       "description": "AI · 에이전트 — LLM 앱 · 에이전트 설계 · RAG · 평가 · 프롬프트 캐싱 · MCP 서버 · 머신러닝 엔지니어링",

@@ -10,10 +10,10 @@
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-D97757)
 ![agents](https://img.shields.io/badge/agents-57-blue)
-![skills](https://img.shields.io/badge/skills-171-blue)
+![skills](https://img.shields.io/badge/skills-176-blue)
 ![based on](https://img.shields.io/badge/based%20on-ECC%202.2.3-555)
 
-[시작하기](#-3분-만에-시작) · [쓰는 법](#-이렇게-쓰면-됩니다) · [묶음](#-묶음-7개) · [모델](#-에이전트와-모델) · [안전 훅](#-자동-안전-훅) · [자주 묻는 것](#-자주-묻는-것)
+[시작하기](#-3분-만에-시작) · [쓰는 법](#-이렇게-쓰면-됩니다) · [묶음](#-묶음-8개) · [모델](#-에이전트와-모델) · [안전 훅](#-자동-안전-훅) · [자주 묻는 것](#-자주-묻는-것)
 
 </div>
 
@@ -29,7 +29,7 @@
 | 🔄 **원본을 계속 따라간다** | 공개 플러그인 [ECC](https://github.com/affaan-m/ECC) 가 바뀌면 매주 PR 로 알려 준다. 원본 파일을 고치지 않아 따라가기 쉽다. |
 
 > ECC(Everything Claude Code)는 에이전트 72 · 스킬 328 · 명령 99 개를 담은 공개 플러그인이다.
-> 여기서는 **개발에 쓰는 것만 골라** 묶음 7개로 나누고, 모델 지정 · 자동 배정 · 안전 훅을 새로 붙였다.
+> 여기서는 **개발에 쓰는 것만 골라** 묶음 8개로 나누고, 모델 지정 · 자동 배정 · 안전 훅을 새로 붙였다.
 > 켜 두기만 해도 드는 대화당 토큰이 원본 전체의 약 50,000 에서 핵심 묶음 약 7,700 으로 줄었다.
 
 ---
@@ -43,13 +43,14 @@ Claude Code(터미널) 나 VS Code 의 Claude 창에 한 줄씩 넣는다.
 /plugin install haram@haram-ecc
 ```
 
-쓰는 언어 · 분야 묶음을 더한다(아래 [묶음 7개](#-묶음-7개) 참고).
+쓰는 언어 · 분야 묶음을 더한다(아래 [묶음 8개](#-묶음-8개) 참고).
 
 ```text
 /plugin install haram-python@haram-ecc
 /plugin install haram-web@haram-ecc
 /plugin install haram-backend@haram-ecc
 /plugin install haram-ai@haram-ecc
+/plugin install haram-design@haram-ecc
 ```
 
 **새 대화를 열면 바로 적용된다.** 끝!
@@ -108,7 +109,7 @@ flowchart LR
 
 ---
 
-## 📦 묶음 7개
+## 📦 묶음 8개
 
 필요한 것만 켠다. 켜 둔 묶음마다 대화 앞에 설명이 실리므로(「대화당 토큰」), 안 쓰는 묶음은 꺼 두는 편이 좋다.
 
@@ -119,11 +120,29 @@ flowchart LR
 | 🌐 `haram-web` | TypeScript · React · Next.js · Vue · Nuxt · Angular · Vite · Node 서버(NestJS · Bun) | 5 | 25 | 4 | 약 3,800 | ✅ |
 | 🗄️ `haram-backend` | 서버 구조 · DB(Postgres · MySQL · Redis · ClickHouse · Prisma) · Java/Kotlin(Spring · Quarkus · Ktor) · Go · Kubernetes · Terraform | 6 | 31 | 6 | 약 4,400 | ✅ |
 | 🤖 `haram-ai` | LLM 앱 · 에이전트 설계 · RAG · 평가 · 프롬프트 캐싱 · MCP 서버 · 머신러닝 | 3 | 29 | 0 | 약 3,900 | ✅ |
+| 🎨 `haram-design` | 앱 · 웹 화면 디자인 — 틀 잡기 · 부품 손맛 · 움직임 성능 · Apple 방식 마무리([아래](#-화면-디자인-묶음)) | 0 | 5 | 0 | 약 600 | 화면을 만들면 ✅ |
 | 📱 `haram-app` | Flutter · React Native · Android(Compose) · iOS(SwiftUI) | 4 | 12 | 4 | 약 1,900 | 필요할 때 |
 | 🧩 `haram-more` | Rust · C++ · C#/.NET · PHP(Laravel) · Ruby(Rails) · Godot · Jira · 생성-평가 반복 개발 | 13 | 21 | 9 | 약 3,600 | 필요할 때 |
 
 뺀 것: 특정 업종(의료 · 금융 · 물류 · 마케팅 등), 영상 · 소셜, 원본 ECC 전용 실행 파일이 있어야 도는 것.
 무엇을 왜 뺐는지는 [config/packs.toml](config/packs.toml) 의 `[exclude]` 에 적혀 있다.
+
+---
+
+## 🎨 화면 디자인 묶음
+
+공개된 디자인 스킬 넷을 한 묶음에 모으고, 쓰는 순서를 적은 안내(`app-design`)를 얹었다.
+「화면 만들어 줘」 라고 하면 Claude 가 안내부터 읽고 단계에 맞는 스킬만 꺼내 쓴다.
+
+| 단계 | 스킬 | 이렇게 말하면 |
+|---|---|---|
+| 1. 틀 잡기 | [`impeccable`](https://github.com/pbakaus/impeccable) | 「이 화면 디자인 새로 해 줘」 |
+| 2. 부품 다듬기 | [`emil-design-eng`](https://github.com/emilkowalski/skills) | 「단추랑 창 손맛을 다듬어 줘」 |
+| 3. 끊김 없애기 | [`animation-performance`](https://github.com/emilkowalski/skills) | 「목록 움직일 때 버벅여」 |
+| 4. 끝에 한 바퀴 | [`apple-design`](https://github.com/emilkowalski/skills) | 「만졌을 때의 느낌도 Apple 스타일로」 |
+
+직접 부를 때는 `/haram-design:app-design` 처럼 묶음 이름을 앞에 붙인다.
+`impeccable` 의 자동 검사는 실행 파일을 한 번 내려받아야 돈다. 안내는 이것을 기본으로 끄고, 필요하면 먼저 물어보게 했다.
 
 ---
 
@@ -274,7 +293,7 @@ Claude 에게 「**이 프로젝트 운영 DB 5432 는 건드리지 않게 해 �
 
 | | 원본 ECC | haram-ecc-plugin |
 |---|---|---|
-| 구성 | 한 덩어리(에이전트 72 · 스킬 328 · 명령 99) | 묶음 7개로 나눠 필요한 것만 |
+| 구성 | 한 덩어리(에이전트 72 · 스킬 328 · 명령 99) | 묶음 8개로 나눠 필요한 것만 |
 | 대화당 토큰 | 약 50,000 | 핵심 약 7,700 · 권장 5개 약 21,000 |
 | 에이전트 모델 | 파일마다 고정(sonnet 62 · haiku 6 · opus 4) | 무리별 표 한 줄 · 개인은 `/haram:models` 로 바로 |
 | 고르는 법 | 설명만 보고 | 묶음별 「이럴 땐 이 에이전트」 안내를 대화 첫머리에 |
@@ -286,7 +305,7 @@ Claude 에게 「**이 프로젝트 운영 DB 5432 는 건드리지 않게 해 �
 <details>
 <summary><b>어떤 환경에서 시험했나요?</b></summary>
 
-Linux · Claude Code 2.1.330(VS Code 확장) · Node.js 24 에서 시험했습니다. 맥 · 윈도우는 아직 시험 전입니다.
+Linux · Claude Code 2.1.330(VS Code 확장) · Node.js 24 에서 시험했습니다. 맥 · 윈도우는 아직 시험 전입니다(훅은 Node.js, 스킬은 글 파일이라 따로 맞출 것은 없습니다).
 Claude Code 는 최신 판을 권합니다 — 옛 판(예: 2.1.238)은 `sonnet` 같은 짧은 이름을 옛 모델로 해석해서, 에이전트 파일에는 정확한 모델 이름(`claude-sonnet-5-5` 등)을 적어 두었습니다.
 
 </details>
@@ -304,7 +323,7 @@ flowchart LR
     M["config/models.toml<br/>에이전트별 모델"] --> B
     O["own/haram/<br/>우리 훅 · 스킬"] --> B
     T["third_party/<br/>바깥 스킬(출처 · 판 고정)"] --> B
-    B --> R["plugins/ 7개<br/>+ 마켓 목록 · CATALOG.md"]
+    B --> R["plugins/ 8개<br/>+ 마켓 목록 · CATALOG.md"]
 ```
 
 | 무엇을 | 어디서 |
@@ -312,7 +331,7 @@ flowchart LR
 | 묶음에 넣고 빼기 · 「언제 맡기나」 문구 | [config/packs.toml](config/packs.toml) |
 | 에이전트 모델 | [config/models.toml](config/models.toml) |
 | 따르는 원본 판 | [config/upstream.toml](config/upstream.toml) — `sync_upstream.py` 가 고친다 |
-| 우리가 만든 훅 · 스킬 | [own/haram/](own/haram/) — 원본 파일을 바꾸고 싶으면 같은 경로로 여기 두면 그쪽이 이긴다 |
+| 우리가 만든 훅 · 스킬 | [own/haram/](own/haram/) · [own/haram-design/](own/haram-design/) — 원본 파일을 바꾸고 싶으면 같은 경로로 여기 두면 그쪽이 이긴다 |
 | 바깥 저장소의 스킬 | [config/third_party.toml](config/third_party.toml) 에 출처 · 커밋 · 라이선스 · 묶음을 적고 [third_party/](third_party/) 에 그 판 그대로 둔다(본문 무수정 · LICENSE 같이) |
 
 ```bash

@@ -1,6 +1,6 @@
 # 묶음 목록 (자동 생성 — 손으로 고치지 않는다)
 
-원본: ECC 2.2.3 · 커밋 `4adeee6732a1` (2026-11-19) · `python3 scripts/build.py` 가 만든다.
+원본: ECC 2.2.3 · 커밋 `58749dcbb288` (2026-12-20) · `python3 scripts/build.py` 가 만든다.
 
 | 묶음 | 내용 | 에이전트 | 스킬 | 명령 | 기본 권장 |
 |---|---|---:|---:|---:|---|
@@ -109,3 +109,7 @@
 
 스킬: `cpp-coding-standards` · `cpp-testing` · `csharp-testing` · `dotnet-patterns` · `fsharp-testing` · `gan-style-harness` · `godot-patterns` · `godot-testing` · `jira-integration` · `laravel-patterns` · `laravel-plugin-discovery` · `laravel-security` · `laravel-tdd` · `laravel-verification` · `project-flow-ops` · `rails-patterns` · `rails-security` · `rust-patterns` · `rust-testing` · `story-lifecycle` · `windows-desktop-e2e`
 명령: `/haram-more:rust-build` · `/haram-more:rust-review` · `/haram-more:rust-test` · `/haram-more:cpp-build` · `/haram-more:cpp-review` · `/haram-more:cpp-test` · `/haram-more:gan-build` · `/haram-more:gan-design` · `/haram-more:jira`
+
+## 확인할 것
+
+- 분류 안 된 원본 skills/metric-reconciliation — config/packs.toml 의 묶음이나 [exclude] 에 넣어 주세요
